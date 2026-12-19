@@ -1,0 +1,22 @@
+# Environment variables (contains sensitive GitHub tokens)
+.env
+.env.local
+*.env
+!.env.example
+
+# Self-hosted runner runtime & work directories
+runner-data/
+_work/
+_diag/
+
+# Docker & build artifacts
+*.tar
+*.log
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

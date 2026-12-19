@@ -1,0 +1,25 @@
+services:
+  github-runner:
+    image: myoung34/github-runner:latest
+    container_name: quickbite-github-runner
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      REPO_URL: ${REPO_URL}
+      ACCESS_TOKEN: ${ACCESS_TOKEN}
+      RUNNER_NAME: ${RUNNER_NAME:-quickbite-linux-runner}
+      RUNNER_WORKDIR: ${RUNNER_WORKDIR:-/tmp/runner/work}
+      RUNNER_SCOPE: repo
+      LABELS: ${LABELS:-self-hosted,linux,docker}
+      DOCKER_HOST: unix:///var/run/docker.sock
+    volumes:
+      # Mount Docker socket từ máy host vào bên trong container Runner (Docker-out-of-Docker)
+      # Giúp lệnh `docker` trong container giao tiếp trực tiếp với Docker daemon của máy host
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Lưu thư mục làm việc của Runner để đồng bộ đường dẫn với Docker daemon trên host
+      - /tmp/runner/work:/tmp/runner/work
+    # Nếu gặp lỗi "permission denied" khi truy cập /var/run/docker.sock trên Linux,
+    # bỏ comment dòng dưới và thay bằng GID của nhóm docker trên host (lấy bằng lệnh: stat -c '%g' /var/run/docker.sock)
+    # group_add:
+    #   - "999"
